@@ -29,3 +29,6 @@ CC = "clang" # emit clang flags since bindgen uses libclang
 [build.profiles.rust_bindgen.flags]
 # Without this, the functions aren't visible so no bindings are generated
 c = ["<default>", "-fvisibility=default"]
+
+[check]
+symbols = [ "__nnmusl_init_dso", "_init" ]
