@@ -44,6 +44,6 @@ _ZN2nn5rocrt10g_RoModuleE:
     .skip   0x200 // sizeof(nn::ro::detail::RoModule) = 0xd0, give some extra space
 
     .section ".text.crt0","ax",%progbits
-    .global _start
-_start:
+    .global _init
+_init:
     b __megacrt_init

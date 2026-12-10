@@ -9,7 +9,7 @@ OUTPUT_FORMAT(elf64-littleaarch64)
 OUTPUT_ARCH(aarch64)
 
 /** Entry point*/
-ENTRY(_start)
+ENTRY(_init)
 
 PHDRS
 {
