@@ -39,23 +39,60 @@ impl Cmd {
             SubCmd::Upload { common } => {
                 let config = common.load_config(dir)?;
                 let ftp_config = config.ftp_config()?;
+
                 let profile = &config.project.profile;
+                let tasks = make_upload_tasks(ftp_config);
+
+                match common.transport {
+                    Transport::Ftp => {
                 let server = get_server(common.server)?;
+
+                        cu::check!(
+                            transfer::ftp_upload(&server, profile, &tasks).await,
+                            "upload failed"
+                        )?;
+                    }
+
+                    Transport::Copy => {
+                        let root = require_root(common.root)?;
+
                 cu::check!(
-                    run_upload(&server, profile, ftp_config).await,
+                            transfer::copy_upload(&root, profile, &tasks),
                     "upload failed"
                 )?;
             }
+                }
+            }
+
             SubCmd::Download { delete, common } => {
                 let config = common.load_config(dir)?;
                 let ftp_config = config.ftp_config()?;
+
+                let tasks = make_download_tasks(ftp_config);
+                let keep = !delete;
+
+                match common.transport {
+                    Transport::Ftp => {
                 let server = get_server(common.server)?;
+
+                        cu::check!(
+                            transfer::ftp_download(&server, &tasks, keep).await,
+                            "download failed"
+                        )?;
+                    }
+
+                    Transport::Copy => {
+                        let root = require_root(common.root)?;
+
                 cu::check!(
-                    run_download(&server, ftp_config, !delete).await,
+                            transfer::copy_download(&root, &tasks, keep),
                     "download failed"
                 )?;
             }
         }
+            }
+        }
+
         Ok(())
     }
 }
