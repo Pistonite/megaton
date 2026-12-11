@@ -3,3 +3,4 @@
 
 mod client;
 pub mod cmd;
+mod transfer;
