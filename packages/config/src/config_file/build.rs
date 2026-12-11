@@ -543,6 +543,21 @@ impl BuildFlagConfig {
             cxx_ld.push(make_build_flag("-Wl,-T,", path_str)?);
         }
 
+        let mut user_rt = vec![
+            format!("-DMEGART_NX_MODULE_NAME=\"{}\"", project.module_name),
+            format!("-DMEGART_NX_MODULE_NAME_LEN={}", project.module_name.len()),
+            format!("-DMEGART_TITLE_ID=0x{:016x}ULL", project.title_id),
+            format!("-DMEGART_TITLE_ID_HEX=\"{:016x}\"", project.title_id),
+            "-DMEGART_HEAP_SIZE=0x100000".to_string(),
+            "-DMEGART_CWD=\"/\"".to_string(),
+        ];
+
+        if project.rust_enabled {
+            user_rt.push("-DMEGART_RUST".to_string());
+        }
+
+        self.resolved.user_rt = user_rt;
+
         self.resolved.c = c;
         self.resolved.cxx = cxx;
         self.resolved.cc_asm = cc_asm;
@@ -597,6 +612,8 @@ pub struct BuildFlags {
     /// Flags for in compile_commands.json for compatibility with clangd (needs explicit system
     /// headers)
     pub compdb: CompdbFlags,
+    /// Flags for Megaton 
+    pub user_rt: Vec<String>,
 }
 
 /// For compatibility with compile_commands.json

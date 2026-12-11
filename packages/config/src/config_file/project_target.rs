@@ -39,6 +39,11 @@ pub struct ProjectTargetEnv {
     pub out_lib: PathBuf,
     /// Output object paths
     pub out_objects: PathBuf,
+    
+    /// Rust support for project
+    /// This field is only valid after the Rust configuration section has been resolved.
+    #[serde(default)] 
+    pub rust_enabled: bool,
 }
 
 impl ProjectTargetEnv {
@@ -77,6 +82,7 @@ impl ProjectTargetEnv {
             out_inc,
             out_lib,
             out_objects,
+            rust_enabled: false,
         }
     }
 }

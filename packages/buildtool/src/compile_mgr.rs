@@ -90,10 +90,10 @@ impl CompileMgr {
 impl CompileMgr {
     /// Start a compiler process in the pool to compile the input file
     /// if needed, no-op if the input file is not a source file
-    pub fn compile(&mut self, file: &Path, ctrlc: cu::CtrlcSignal) -> cu::Result<()> {
+    pub fn compile(&mut self, file: &Path, is_user_rt: bool, ctrlc: cu::CtrlcSignal) -> cu::Result<()> {
         let file_rel = file.try_to_rel_from(&self.project_root);
         let file_display = file_rel.to_string_lossy();
-        self.compile_imp(file, &file_display, ctrlc)
+        self.compile_imp(file, &file_display, is_user_rt, ctrlc)
     }
 
     #[cu::context(
@@ -103,7 +103,8 @@ impl CompileMgr {
     fn compile_imp(
         &mut self,
         file: &Path,
-        file_display: &str,
+        file_display: &str, 
+        is_user_rt: bool,
         ctrlc: cu::CtrlcSignal,
     ) -> cu::Result<()> {
         if self.objects_submitted {
@@ -147,6 +148,14 @@ impl CompileMgr {
         arguments.extend_from_slice(flags);
         clangd_compat_arguments
             .extend_from_slice(source_type.get_clangd_compat_flags(&self.build_config));
+
+        if is_user_rt {
+            let user_rt_flags = &self.build_config.flags.resolved.user_rt;
+            invocation_flags.extend_from_slice(user_rt_flags);
+            arguments.extend_from_slice(user_rt_flags);
+            clangd_compat_arguments.extend_from_slice(user_rt_flags);
+        }
+
 
         let obj_str = obj_path.as_utf8()?.to_string();
         let src_str = file.as_utf8()?.to_string();

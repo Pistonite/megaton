@@ -118,6 +118,7 @@ impl Config {
         self.project = project;
         self.module.resolve(&self.project);
         self.rust.resolve(&self.project);
+        self.project.rust_enabled = self.rust.enabled();
         cu::check!(
             self.build.resolve(&self.project, toolchain),
             "failed to resolve build config"
