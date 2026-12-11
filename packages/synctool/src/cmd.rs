@@ -18,6 +18,13 @@ pub struct Cmd {
     command: SubCmd,
 }
 
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+enum Transport {
+    #[default]
+    Ftp,
+    Copy,
+}
+
 impl Cmd {
     pub fn run(self, dir: Option<String>) -> cu::Result<()> {
         cu::co::spawn(async move { self.run_async(dir.as_deref()).await }).join()??;
@@ -92,12 +99,20 @@ pub struct CommonOpts {
     #[clap(short = 'p', long)]
     profile: Option<String>,
 
+    /// Transfer mechanism to use
+    #[clap(long, value_enum, default_value_t = Transport::Ftp)]
+    transport: Transport,
+
     /// The FTP server location, in the form of <hostname>[:<port>].
     ///
     /// If port is omitted, it defaults to 5000, which is the default for ftpd.
     /// You can also use the MEGATON_NS_SERVER environment variable to set this
     #[clap(short = 's', long)]
     server: Option<String>,
+
+    /// Root directory of the mounted target filesystem
+    #[clap(long)]
+    root: Option<PathBuf>,
 
     #[clap(flatten)]
     #[as_ref]
