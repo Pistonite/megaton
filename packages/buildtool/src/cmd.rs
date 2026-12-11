@@ -383,7 +383,7 @@ async fn drive_compile_mgr(
 ) -> cu::Result<()> {
     let mut error_count = 0;
     for source in rust_cxx_sources {
-        if let Err(e) = compile_mgr.compile(&source, ctrlc.clone()) {
+        if let Err(e) = compile_mgr.compile(&source, false, ctrlc.clone()) {
             cu::error!("{e:?}");
             error_count += 1;
         }
@@ -400,10 +400,30 @@ async fn drive_compile_mgr(
                 let Ok(entry) = entry else {
                     continue;
                 };
-                if let Err(e) = compile_mgr.compile(entry.path(), ctrlc.clone()) {
+                if let Err(e) = compile_mgr.compile(entry.path(), false, ctrlc.clone()) {
                     cu::error!("{e:?}");
                     error_count += 1;
                 }
+            }
+        }
+    }
+
+    if !ctrlc.signaled() && config.build_config()?.std_enabled() {
+        let user_rt_dir = config.project.lib_root.join("mega-cpp").join("src-user");
+
+        for entry in walkdir::WalkDir::new(&user_rt_dir) {
+            if ctrlc.signaled() {
+                break;
+            }
+            let entry = entry?;
+
+            if !entry.file_type().is_file() {
+                continue;
+            }
+
+            if let Err(e) =compile_mgr.compile(entry.path(), true, ctrlc.clone()){
+                cu::error!("{e:?}");
+                error_count += 1;
             }
         }
     }
