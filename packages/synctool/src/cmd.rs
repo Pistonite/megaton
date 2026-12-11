@@ -229,3 +229,19 @@ fn get_server(server: Option<String>) -> cu::Result<String> {
     let port = port.unwrap_or("5000");
     Ok(format!("{hostname}:{port}"))
 }
+
+fn require_root(root: Option<PathBuf>) -> cu::Result<PathBuf> {
+    let root = cu::check!(
+        root,
+        "file-copy transport requires --root"
+    )?;
+
+    if !root.is_dir() {
+        cu::bail!(
+            "target filesystem root does not exist or is not a directory: '{}'",
+            root.display()
+        );
+    }
+
+    Ok(root)
+}
