@@ -9,7 +9,7 @@ OUTPUT_FORMAT(elf64-littleaarch64)
 OUTPUT_ARCH(aarch64)
 
 /** Entry point*/
-ENTRY(_start)
+ENTRY(_init)
 
 PHDRS
 {
@@ -27,29 +27,24 @@ SECTIONS
     /* === Executable Code === */
     __code_start__ = .;
 
-    .text : {
-        HIDDEN(__text_start__ = .);
-        KEEP (*(.text.rocrt_init))
-        KEEP (*(.text.rocrt_info))
-        KEEP (*(.text.crt0))
+    EX :
+    {
+        PROVIDE_HIDDEN(__EX_start = .);
+
+        KEEP(*(.rocrt.init))
+        KEEP(*(.text.rocrt_init))
+        KEEP(*(.text.rocrt_info))
+        KEEP(*(.text.crt0))
+
+        . = ALIGN(0x100);
         *(.text .text.*)
-        . = ALIGN(8);
-        HIDDEN(__text_end__ = .);
-    } :text
 
-    .init :
-    {
-        KEEP( *(.init) )
-        . = ALIGN(8);
-    } :text
+        KEEP(*(.init))
+        KEEP(*(.fini))
 
-    /* Procedure Linkage Table: trampoline and stuffs */
-    .plt : { *(.plt .plt.* .iplt) } :text
-
-    .fini :
-    {
-        KEEP( *(.fini) )
         . = ALIGN(8);
+
+        PROVIDE_HIDDEN(__EX_end = .);
     } :text
 
     __code_end__ = .;
@@ -62,21 +57,21 @@ SECTIONS
     .nx-module-name : { KEEP (*(.nx-module-name)) } :rodata
 
     /* All the symbols needed for relocation lookup */
-    __rel_dyn_start__ = .;
+    PROVIDE_HIDDEN(__rel_dyn_start = .);
     .rel.dyn : { *(.rel.dyn) } :rodata
-    __rel_dyn_end__ = .;
+    PROVIDE_HIDDEN(__rel_dyn_end = .);
 
-    __rela_dyn_start__ = .;
+    PROVIDE_HIDDEN(__rela_dyn_start = .);
     .rela.dyn : { *(.rela.dyn) } :rodata
-    __rela_dyn_end__ = .;
+    PROVIDE_HIDDEN(__rela_dyn_end = .);
 
-    __rel_plt_start__ = .;
-    .rel.plt        : { *(.rel.plt) } :rodata
-    __rel_plt_end__ = .;
+    PROVIDE_HIDDEN(__rel_plt_start = .);
+    .rel.plt : { *(.rel.plt) } :rodata
+    PROVIDE_HIDDEN(__rel_plt_end = .);
 
-    __rela_plt_start__ = .;
-    .rela.plt       : { *(.rela.plt) } :rodata
-    __rela_plt_end__ = .;
+    PROVIDE_HIDDEN(__rela_plt_start = .);
+    .rela.plt : { *(.rela.plt) } :rodata
+    PROVIDE_HIDDEN(__rela_plt_end = .);
 
     .hash     : { *(.hash) } :rodata
     .gnu.hash : { *(.gnu.hash) } :rodata
@@ -140,6 +135,27 @@ SECTIONS
         PROVIDE_HIDDEN (__fini_array_end__ = .);
     } :data
 
+    .tdata :
+    {
+        PROVIDE_HIDDEN(__tdata_align_abs = __EX_start + 1);
+        PROVIDE_HIDDEN(__tdata_align_rel = . + 1);
+
+        PROVIDE_HIDDEN(__tdata_start = .);
+        *(.tdata .tdata.* .gnu.linkonce.td.*)
+        PROVIDE_HIDDEN(__tdata_end = .);
+    } :data
+
+    .tbss :
+    {
+        PROVIDE_HIDDEN(__tbss_align_abs = __EX_start + 1);
+        PROVIDE_HIDDEN(__tbss_align_rel = . + 1);
+
+        PROVIDE_HIDDEN(__tbss_start = .);
+        *(.tbss .tbss.* .gnu.linkonce.tb.*)
+        *(.tcommon)
+        PROVIDE_HIDDEN(__tbss_end = .);
+    } :data
+
     .data.rela.ro :
     {
         *(.data.rela.ro.local* .gnu.linkonce.d.rela.ro.local.*)
@@ -152,15 +168,26 @@ SECTIONS
         *(.data.rel.ro .data.rel.ro.* .gnu.linkonce.d.rel.ro.*)
         . = ALIGN(8);
     } :data
-    .dynamic : {
+    .dynamic :
+    {
         HIDDEN(__dynamic_start__ = .);
         *(.dynamic)
+        HIDDEN(__dynamic_end__ = .);
     } :data :dynamic
 
-    __got_start__ = .;
+    PROVIDE_HIDDEN(__got_start = .);
     .got : { *(.got) *(.igot) } :data
+    PROVIDE_HIDDEN(__got_end = .);
+
+    PROVIDE_HIDDEN(__relro_end = .);
+
+    PROVIDE_HIDDEN(__got_plt_start = .);
     .got.plt : { *(.got.plt) *(.igot.plt) } :data
-    __got_end__ = .;
+    PROVIDE_HIDDEN(__got_plt_end = .);
+
+    . = ALIGN(0x1000);
+
+    PROVIDE_HIDDEN(__full_relro_end = .);
 
     /* ======================== DATA ======================== */
     . = ALIGN(0x1000);
@@ -173,32 +200,16 @@ SECTIONS
         . = ALIGN(8);
     } :data
 
-    .tdata :
-    {
-        *(.tdata .tdata.* .gnu.linkonce.td.*)
-        . = ALIGN(8);
-    } :data
-
-    PROVIDE_HIDDEN( __tdata_lma     = ADDR(.tdata)                  );
-    PROVIDE_HIDDEN( __tdata_lma_end = ADDR(.tdata) + SIZEOF(.tdata) );
-
-    .tbss :
-    {
-        __tbss_align_abs__ = ABSOLUTE(.);
-        __tbss_start__ = .;
-        *(.tbss .tbss.* .gnu.linkonce.tb.*)
-        *(.tcommon)
-        . = ALIGN(8);
-        __tbss_end__ = .;
-    } :data
-
     /* BSS section */
     . = ALIGN(0x1000);
 
-    .bss : {
+    .bss :
+    {
+        HIDDEN(__bss_start__ = .);
         *(.bss .bss.* .gnu.linkonce.b.*)
         *(COMMON)
         . = ALIGN(8);
+        HIDDEN(__bss_end__ = .);
     } :data
 
     /* Reserve space for the TLS segment of the main thread */
@@ -211,9 +222,6 @@ SECTIONS
 
     PROVIDE_HIDDEN( __tls_start   = ADDR(.main.tls)                     );
 	PROVIDE_HIDDEN( __tls_end     = ADDR(.main.tls) + SIZEOF(.main.tls) );
-
-	PROVIDE_HIDDEN( __bss_start__ = ADDR(.bss) );
-	PROVIDE_HIDDEN( __bss_end__   = __tls_end  );
 
     PROVIDE_HIDDEN( __end__ = ABSOLUTE(.) );
 
