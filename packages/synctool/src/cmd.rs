@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Contributors of https://github.com/Pistonite/megaton
 
-use std::collections::BTreeMap;
-use std::path::Path;
-
 use cu::pre::*;
 
 use megaton_config::cmd::AsProfileFlag;
-use megaton_config::config_file::{Config, ConfigLoadOpts, FtpConfig};
+use megaton_config::config_file::{Config, ConfigLoadOpts };
 
-use crate::client::FtpClient;
+use std::path::PathBuf;
+
+use clap::ValueEnum;
+use crate::transfer::{
+    self,
+    DownloadTask,
+    UploadTask,
+};
 
 /// The `sync` command
 #[derive(clap::Parser)]
