@@ -177,75 +177,30 @@ impl AsProfileFlag for CommonOpts {
     }
 }
 
-async fn run_upload(server: &str, profile: &str, config: &FtpConfig) -> cu::Result<()> {
-    const BIG_FILE: usize = 0x4000000; // 64MB
-    let mut upload_path_maps = BTreeMap::<String, BTreeMap<String, Vec<u8>>>::new();
-    let mut count = 0;
-    for task in config.resolved_upload_tasks() {
-        let local_path = &task.local_path;
-        if !local_path.exists() {
-            cu::bail!(
-                "the file to upload does not exist; please ensure the '{profile}' profile is built: '{}'",
-                local_path.display()
-            );
-        }
-        let content = cu::fs::read(local_path)?;
-        let server_path = Path::new(&task.server_path);
-        let name = cu::check!(
-            server_path.file_name_str(),
-            "invalid server file path; must be the target file and not directory: '{}'",
-            server_path.display()
-        )?;
-        let directory = cu::check!(
-            server_path.parent(),
-            "invalid server file path; must be the target file and not directory: '{}'",
-            server_path.display()
-        )?;
-        let directory = directory.as_utf8()?;
-
-        if content.len() >= BIG_FILE {
-            let mut ftp = FtpClient::connect(server).await?;
-            ftp.upload(directory, vec![(name.to_string(), content)])
-                .await?;
-            ftp.quit().await;
-            count += 1;
-            continue;
-        }
-
-        {
-            use std::collections::btree_map::Entry;
-            match upload_path_maps.entry(directory.to_string()) {
-                Entry::Vacant(e) => {
-                    e.insert(std::iter::once((name.to_string(), content)).collect());
-                }
-                Entry::Occupied(mut e) => {
-                    e.get_mut().insert(name.to_string(), content);
-                }
-            }
-        }
-    }
-
-    let mut ftp = FtpClient::connect(server).await?;
-    for (dir, files) in upload_path_maps {
-        let files = files.into_iter().collect::<Vec<_>>();
-        count += files.len();
-        ftp.upload(&dir, files).await?;
-    }
-    cu::info!("{count} files uploaded successfully");
-    ftp.quit().await;
-    Ok(())
+fn make_upload_tasks(
+    config: &megaton_config::config_file::FtpConfig,
+) -> Vec<UploadTask> {
+    config
+        .resolved_upload_tasks()
+        .iter()
+        .map(|task| UploadTask {
+            local_path: task.local_path.clone(),
+            target_path: task.server_path.clone(),
+        })
+        .collect()
 }
 
-async fn run_download(server: &str, config: &FtpConfig, keep: bool) -> cu::Result<()> {
-    let mut ftp = FtpClient::connect(server).await?;
-    for task in config.resolved_download_tasks() {
-        let local_path = &task.local_path;
-        let server_path = &task.server_path;
-        ftp.download(server_path, local_path.as_utf8()?, keep)
-            .await?;
-    }
-    ftp.quit().await;
-    Ok(())
+fn make_download_tasks(
+    config: &megaton_config::config_file::FtpConfig,
+) -> Vec<DownloadTask> {
+    config
+        .resolved_download_tasks()
+        .iter()
+        .map(|task| DownloadTask {
+            local_path: task.local_path.clone(),
+            target_path: task.server_path.clone(),
+        })
+        .collect()
 }
 
 #[cu::context("failed to get server address")]
