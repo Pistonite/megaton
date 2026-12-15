@@ -59,12 +59,14 @@ index 4ecbb73f7a4..78ad84a4f19 100644
              tier: Some(3),
              host_tools: Some(false),
              std: Some(true),
-@@ -16,6 +17,8 @@ pub(crate) fn target() -> Target {
+@@ -16,6 +17,10 @@ pub(crate) fn target() -> Target {
              features: "+v8a,+strict-align,+neon".into(),
              max_atomic_width: Some(128),
              stack_probes: StackProbeType::Inline,
 +            // megaton: nnmusl TLS
 +            tls_model: crate::spec::TlsModel::GeneralDynamic,
++            // megaton: enable panic unwinding
++            panic_strategy: crate::spec::PanicStrategy::Unwind,
              ..base::hermit::opts()
          },
      }
