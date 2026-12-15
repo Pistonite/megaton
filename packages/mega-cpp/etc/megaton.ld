@@ -27,7 +27,7 @@ SECTIONS
     /* === Executable Code === */
     __code_start__ = .;
 
-    EX :
+    .text :
     {
         PROVIDE_HIDDEN(__EX_start = .);
 
