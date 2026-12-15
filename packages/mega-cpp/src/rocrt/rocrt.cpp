@@ -35,7 +35,7 @@ extern "C" {
                             unsigned char *rela_plt_start, unsigned char *rela_plt_end,
                             unsigned char *rel_plt_start, unsigned char *rel_plt_end,
                             unsigned char *DYNAMIC);
-    static volatile int nnmuslTlsInitializationPhase __attribute__((section(".data._ZL28nnmuslTlsInitializationPhase"))) = 0;
+    static volatile int nnmuslTlsInitializationPhase;
 }
 extern "C" void __megacrt_init() {
     if (nnmuslTlsInitializationPhase == 0)
