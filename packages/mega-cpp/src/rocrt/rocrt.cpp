@@ -3,27 +3,27 @@
 
 extern "C" void megaton_main();
 extern "C" {
-    extern unsigned char            __EX_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __EX_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tdata_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tdata_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tdata_align_abs[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tdata_align_rel[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tbss_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tbss_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tbss_align_abs[] __attribute__((visibility("hidden")));
-    extern unsigned char            __tbss_align_rel[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rela_dyn_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rela_dyn_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rel_dyn_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rel_dyn_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rela_plt_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rela_plt_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rel_plt_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __rel_plt_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            __got_plt_start[] __attribute__((visibility("hidden")));
-    extern unsigned char            __got_plt_end[] __attribute__((visibility("hidden")));
-    extern unsigned char            _DYNAMIC[] __attribute__((visibility("hidden")));
+    extern unsigned char *           __EX_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __EX_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __tdata_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __tdata_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __tdata_align_abs __attribute__((visibility("hidden")));
+    extern unsigned char *           __tdata_align_rel __attribute__((visibility("hidden")));
+    extern unsigned char *           __tbss_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __tbss_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __tbss_align_abs __attribute__((visibility("hidden")));
+    extern unsigned char *           __tbss_align_rel __attribute__((visibility("hidden")));
+    extern unsigned char *           __rela_dyn_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __rela_dyn_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __rel_dyn_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __rel_dyn_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __rela_plt_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __rela_plt_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __rel_plt_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __rel_plt_end __attribute__((visibility("hidden")));
+    extern unsigned char *           __got_plt_start __attribute__((visibility("hidden")));
+    extern unsigned char *           __got_plt_end __attribute__((visibility("hidden")));
+    extern unsigned char *           _DYNAMIC __attribute__((visibility("hidden")));
     int __nnmusl_init_dso(unsigned char *EX_start, unsigned char *EX_end,
                             unsigned char *tdata_start, unsigned char *tdata_end,
                             unsigned char *tdata_align_abs, unsigned char *tdata_align_rel,
