@@ -1,0 +1,6 @@
+[submodule "packages/tests/packages/tests/runtime/nnsdk"]
+	path = packages/tests/packages/tests/runtime/nnsdk
+	url = https://github.com/open-ead/nnsdk
+[submodule "packages/tests/runtime/nnsdk"]
+	path = packages/tests/runtime/nnsdk
+	url = https://github.com/open-ead/nnsdk
