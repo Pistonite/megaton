@@ -11,6 +11,7 @@ members = [
     # "packages/test-mod",
     "packages/mega-rs",
     "packages/mega-rspmacro",
+    "packages/tests"
 ]
 
 [workspace.package]
