@@ -4,3 +4,11 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+cxx = "1.0.206"
+megaton = { path = "../mega-rs" }
+
+[build-dependencies]
+cxx-build = "1.0.206"
+
+[lib]
+crate-type = ["staticlib"]

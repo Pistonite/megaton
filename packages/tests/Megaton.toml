@@ -1,0 +1,13 @@
+[module]
+name = "modtest-empty"
+title-id = 0x01007ef00011e000
+nso-name = "subsdk9"
+
+[megaton]
+version = "0.3.1"
+
+[build]
+sources = ["src", "runtime/src/tests.cpp", "src-cpp"]
+defines = ["NNSDK"]
+
+includes = ["src", "include", "runtime/include", "runtime/nnsdk/include"]
