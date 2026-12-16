@@ -50,7 +50,7 @@ extern "C" void __megacrt_init() {
                                         __rel_dyn_start, __rel_dyn_end,
                                         __rela_plt_start, __rela_plt_end,
                                         __rel_plt_start, __rel_plt_end,
-                                        static_cast<unsigned char *>(_DYNAMIC) );
+                                        _DYNAMIC );
         if (nnmuslTlsInitializationPhase == 1)
         {
             return;
