@@ -35,7 +35,7 @@ extern "C" {
                             unsigned char *rela_plt_start, unsigned char *rela_plt_end,
                             unsigned char *rel_plt_start, unsigned char *rel_plt_end,
                             unsigned char *DYNAMIC);
-    static volatile int nnmuslTlsInitializationPhase;
+    static volatile int nnmuslTlsInitializationPhase = 0;
 }
 extern "C" void __megacrt_init() {
     if (nnmuslTlsInitializationPhase == 0)
