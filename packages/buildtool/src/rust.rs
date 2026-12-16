@@ -239,13 +239,10 @@ async fn run_cargo<C: IntoIterator<Item = impl AsRef<OsStr>>>(
         .env("AR_aarch64-unknown-hermit", &toolchain.devkita64.ar)
         .env("CFLAGS_aarch64-unknown-hermit", &c_flags)
         .env("CXXFLAGS_aarch64-unknown-hermit", &cxx_flags)
-        .add(cu::args![
-            MEGATON_TOOLCHAIN_SELECTOR,
-            "--manifest-path",
-            &config.rust.cargo_manifest
-        ])
-        .args(cargo_flags)
+        .add(cu::args![MEGATON_TOOLCHAIN_SELECTOR])
         .args(command)
+        .args(cargo_flags)
+        .add(cu::args!["--manifest-path", &config.rust.cargo_manifest])
         .preset(cu::pio::cargo(desc))
         .co_spawn()
         .await?;
