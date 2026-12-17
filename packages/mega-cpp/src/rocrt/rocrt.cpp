@@ -1,8 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 Contributors of https://github.com/Pistonite/megaton
 
+
+using InitFiniPointerT = void(*)();
+template<InitFiniPointerT pBegin[], InitFiniPointerT pEnd[]>
+[[gnu::always_inline]] void CallFunction(InitFiniPointerT* ppFunc) noexcept
+{
+    (*ppFunc)();
+}
+
 extern "C" void megaton_main();
 extern "C" {
+    extern InitFiniPointerT __init_array_start[] __attribute__((visibility("hidden")));
+    extern InitFiniPointerT __init_array_end[] __attribute__((visibility("hidden")));
+    extern InitFiniPointerT __fini_array_start[] __attribute__((visibility("hidden")));
+    extern InitFiniPointerT __fini_array_end[] __attribute__((visibility("hidden")));
     extern unsigned char *           __EX_start __attribute__((visibility("hidden")));
     extern unsigned char *           __EX_end __attribute__((visibility("hidden")));
     extern unsigned char *           __tdata_start __attribute__((visibility("hidden")));
@@ -56,5 +68,11 @@ extern "C" void __megacrt_init() {
             return;
         }
     }
+
+    for (InitFiniPointerT* f = __init_array_start; f < __init_array_end; ++f)
+    {
+        CallFunction<__init_array_start, __init_array_end>(f);
+    }
+
     megaton_main();
 }
