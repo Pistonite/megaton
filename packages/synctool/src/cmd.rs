@@ -4,16 +4,13 @@
 use cu::pre::*;
 
 use megaton_config::cmd::AsProfileFlag;
-use megaton_config::config_file::{Config, ConfigLoadOpts };
+use megaton_config::config_file::{Config, ConfigLoadOpts};
 
 use std::path::PathBuf;
 
+use crate::client::{Client, DownloadTask, UploadTask};
+use crate::transfer::TransferConn;
 use clap::ValueEnum;
-use crate::transfer::{
-    self,
-    DownloadTask,
-    UploadTask,
-};
 
 /// The `sync` command
 #[derive(clap::Parser)]
@@ -27,6 +24,7 @@ enum Transport {
     #[default]
     Ftp,
     Copy,
+    Mtp
 }
 
 impl Cmd {
@@ -43,25 +41,13 @@ impl Cmd {
                 let profile = &config.project.profile;
                 let tasks = make_upload_tasks(ftp_config);
 
-                match common.transport {
-                    Transport::Ftp => {
-                let server = get_server(common.server)?;
+                let conn = match common.transport {
+                    Transport::Ftp => TransferConn::ftp(get_server(common.server)?),
+                    Transport::Copy => TransferConn::file(require_root(common.root)?),
+                    Transport::Mtp => TransferConn::mtp(),
+                };
 
-                        cu::check!(
-                            transfer::ftp_upload(&server, profile, &tasks).await,
-                            "upload failed"
-                        )?;
-                    }
-
-                    Transport::Copy => {
-                        let root = require_root(common.root)?;
-
-                cu::check!(
-                            transfer::copy_upload(&root, profile, &tasks),
-                    "upload failed"
-                )?;
-            }
-                }
+                cu::check!(conn.upload(profile, &tasks).await, "upload failed")?;
             }
 
             SubCmd::Download { delete, common } => {
@@ -71,25 +57,13 @@ impl Cmd {
                 let tasks = make_download_tasks(ftp_config);
                 let keep = !delete;
 
-                match common.transport {
-                    Transport::Ftp => {
-                let server = get_server(common.server)?;
+                let conn = match common.transport {
+                    Transport::Ftp => TransferConn::ftp(get_server(common.server)?),
+                    Transport::Copy => TransferConn::file(require_root(common.root)?),
+                    Transport::Mtp => TransferConn::mtp(),
+                };
 
-                        cu::check!(
-                            transfer::ftp_download(&server, &tasks, keep).await,
-                            "download failed"
-                        )?;
-                    }
-
-                    Transport::Copy => {
-                        let root = require_root(common.root)?;
-
-                cu::check!(
-                            transfer::copy_download(&root, &tasks, keep),
-                    "download failed"
-                )?;
-            }
-        }
+                cu::check!(conn.download(&tasks, keep).await, "download failed")?;
             }
         }
 
@@ -231,10 +205,7 @@ fn get_server(server: Option<String>) -> cu::Result<String> {
 }
 
 fn require_root(root: Option<PathBuf>) -> cu::Result<PathBuf> {
-    let root = cu::check!(
-        root,
-        "file-copy transport requires --root"
-    )?;
+    let root = cu::check!(root, "file-copy transport requires --root")?;
 
     if !root.is_dir() {
         cu::bail!(
