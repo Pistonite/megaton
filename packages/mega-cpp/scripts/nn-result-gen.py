@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2025-2026 Megaton contributors
 """
@@ -17,6 +16,7 @@ Usage: python3 scripts/nn-result-gen.py
 
 import re
 from pathlib import Path
+from typing import final
 
 ROOT = Path(__file__).parent.parent # mega-cpp crate root
 RESULTS_DIR = ROOT / "src" / "megacpp" / "include" / "vapours" / "results"
@@ -37,7 +37,7 @@ AMS_RE = re.compile(r"/[/*].*(atmosphere|not official)", re.IGNORECASE)
 
 DERIVE = "#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]"
 
-
+@final
 class Module:
     def __init__(self, namespace: str, value: int, source: str):
         self.namespace = namespace  # e.g. "ams::sf::hipc"
@@ -218,7 +218,7 @@ def emit(modules: list[Module]) -> str:
 
 def main():
     modules = parse_all()
-    OUT_FILE.write_text(emit(modules))
+    _ = OUT_FILE.write_text(emit(modules))
     count = sum(len(m.descriptions) for m in modules)
     print(f"{len(modules)} modules, {count} descriptions")
 
