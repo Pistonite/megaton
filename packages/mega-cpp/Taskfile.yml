@@ -35,7 +35,14 @@ tasks:
           for header in "{{.HEADERS}}"; do
             echo '#include "'"$(realpath $header)"'"' >> build/rust_bindgen.h
           done
-      - bindgen build/rust_bindgen.h -o ../mega-rs/src/megacpp_sys_gen.rs -- {{.C_FLAGS}}
+      - silent: true
+        cmd: |
+          echo 'running bindgen'
+          bindgen build/rust_bindgen.h -o build/megacpp_sys_gen.rs -- {{.C_FLAGS}}
+          echo '// SPDX-License-Identifier: GPL-3.0-or-later' > ../mega-rs/src/megacpp_sys_gen.rs
+          echo '// Copyright (c) 2025-2026 Contributors of https://github.com/Pistonite/megaton' >> ../mega-rs/src/megacpp_sys_gen.rs
+          echo '// * * * * *' >> ../mega-rs/src/megacpp_sys_gen.rs
+          cat build/megacpp_sys_gen.rs >> ../mega-rs/src/megacpp_sys_gen.rs
       - python3 scripts/nn-result-gen.py
 
   cmake-gen:
